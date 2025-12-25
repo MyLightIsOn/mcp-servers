@@ -7,7 +7,16 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { FigmaClient } from '../services/figma-client.js';
 
-const figmaClient = new FigmaClient(process.env.FIGMA_ACCESS_TOKEN || '');
+// Lazy-load the client only when needed
+let figmaClient: FigmaClient | null = null;
+
+function getClient(): FigmaClient {
+  if (!figmaClient) {
+    const token = process.env.FIGMA_ACCESS_TOKEN || '';
+    figmaClient = new FigmaClient(token);
+  }
+  return figmaClient;
+}
 
 export const figmaTools: Tool[] = [
   {
@@ -77,18 +86,20 @@ export const figmaTools: Tool[] = [
 ];
 
 export async function handleFigmaTool(name: string, args: any) {
+  const client = getClient();
+  
   switch (name) {
     case 'figma_get_file':
-      return await figmaClient.getFile(args.fileKey);
+      return await client.getFile(args.fileKey);
 
     case 'figma_get_component':
-      return await figmaClient.getComponent(args.fileKey, args.nodeId);
+      return await client.getComponent(args.fileKey, args.nodeId);
 
     case 'figma_extract_design_tokens':
-      return await figmaClient.extractDesignTokens(args.fileKey);
+      return await client.extractDesignTokens(args.fileKey);
 
     case 'figma_search_components':
-      return await figmaClient.searchComponents(args.fileKey, args.query);
+      return await client.searchComponents(args.fileKey, args.query);
 
     default:
       throw new Error(`Unknown Figma tool: ${name}`);

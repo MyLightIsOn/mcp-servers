@@ -16,13 +16,12 @@ export class FigmaClient {
     this.client = new Figma.Api({ personalAccessToken: token });
   }
 
-  async getFile(fileKey: string, options?: { depth?: number; geometry?: string }) {
+  async getFile(fileKey: string, options?: { depth?: number }) {
     try {
       // For large files, limit the depth to avoid memory issues
       const file = await this.client.getFile(fileKey, {
         depth: options?.depth || 1, // Only get top-level structure by default
-        geometry: options?.geometry || 'paths', // Skip complex geometry
-      });
+      } as any);
       
       return {
         content: [
@@ -56,7 +55,7 @@ export class FigmaClient {
 
   async getComponent(fileKey: string, nodeId: string) {
     try {
-      const file = await this.client.getFile(fileKey, { ids: [nodeId] });
+      const file: any = await this.client.getFile(fileKey, { ids: [nodeId] } as any);
       const nodes = file.nodes;
       
       if (!nodes || !nodes[nodeId]) {
@@ -129,8 +128,8 @@ export class FigmaClient {
       // Search each page individually to avoid memory issues
       for (const page of pages) {
         try {
-          const pageNodes = await this.client.getFileNodes(fileKey, [page.id]);
-          const pageData = pageNodes.nodes[page.id];
+          const pageNodes: any = await this.client.getFileNodes(fileKey, [page.id]);
+          const pageData = pageNodes.nodes?.[page.id];
           
           if (pageData?.document) {
             this.searchNodeRecursive(pageData.document, query, components);

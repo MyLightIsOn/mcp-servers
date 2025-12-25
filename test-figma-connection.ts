@@ -52,15 +52,18 @@ async function testConnection() {
     console.log(`   Spacing values: ${tokens.spacing.length}\n`);
 
     // Test 4: Search for form components
-    console.log('🔍 Searching for "form" components...');
-    const searchResult = await client.searchComponents(FIGMA_FILES.ADS_COMPONENTS, 'form');
+    console.log('🔍 Searching for "button" components...');
+    const searchResult = await client.searchComponents(FIGMA_FILES.ADS_COMPONENTS, 'button');
     const search = JSON.parse(searchResult.content[0].text);
-    console.log(`✅ Found ${search.count} components matching "form"`);
+    console.log(`✅ Found ${search.count} components matching "button"`);
     if (search.components.length > 0) {
       console.log('\n   First 5 results:');
       search.components.slice(0, 5).forEach((comp: any) => {
         console.log(`   - ${comp.name} (${comp.type})`);
       });
+    }
+    if (search.truncated) {
+      console.log(`   (Results truncated - showing ${search.components.length} of ${search.count})`);
     }
 
     console.log('\n✨ All tests passed! Your Figma integration is working correctly.\n');
