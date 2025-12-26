@@ -5,6 +5,7 @@
  */
 
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { ReactGenerator } from '../services/react-generator.js';
 
 export const codeGenTools: Tool[] = [
   {
@@ -74,22 +75,13 @@ async function generateReactComponent(
   componentName: string,
   includeTypes: boolean
 ) {
-  // Placeholder - we'll implement the actual generation logic
-  const code = `
-import React from 'react';
-
-${includeTypes ? `interface ${componentName}Props {
-  // Props will be generated based on Figma variants
-}` : ''}
-
-export const ${componentName}${includeTypes ? `: React.FC<${componentName}Props>` : ''} = (props) => {
-  return (
-    <div className="${componentName.toLowerCase()}">
-      {/* Component structure based on Figma design */}
-    </div>
-  );
-};
-`.trim();
+  const generator = new ReactGenerator();
+  
+  // Extract the actual component node from the response
+  const node = componentData.component || componentData;
+  
+  // Generate the React component code
+  const code = generator.generateComponent(componentName, node, includeTypes);
 
   return {
     content: [
@@ -99,7 +91,7 @@ export const ${componentName}${includeTypes ? `: React.FC<${componentName}Props>
           componentName,
           code,
           hasTypes: includeTypes,
-          message: 'Component generated successfully (placeholder - full implementation coming)',
+          message: 'Component generated successfully from Figma design',
         }, null, 2),
       },
     ],
